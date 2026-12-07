@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaleidoscope Loop Studio</title>
+  <meta name="description" content="Make seamless, endlessly looping kaleidoscope videos from your own image or colours, right in the browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔮</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Kaleidoscope Loop Studio</h1>
+    <p class="tag">Seamless, endlessly looping kaleidoscope videos, rendered in your browser. Nothing is uploaded.</p>
+  </header>
+
+  <main class="layout">
+    <aside class="panel" id="controls">
+      <section>
+        <h2>1 · Source</h2>
+        <div class="seg" role="tablist" aria-label="Source">
+          <button type="button" data-mode="colors" class="on">Colours</button>
+          <button type="button" data-mode="image">Image</button>
+        </div>
+
+        <div id="imageBox" class="when-image">
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept="image/*" hidden>
+            <img id="thumb" alt="" hidden>
+            <span id="dropText">Drop an image here, click to choose, or paste one</span>
+          </label>
+          <label class="row">Image motion <output data-for="drift"></output>
+            <input type="range" data-key="drift" min="0" max="0.6" step="0.01"></label>
+          <label class="row">Colour blend <output data-for="tint"></output>
+            <input type="range" data-key="tint" min="0" max="1" step="0.01"></label>
+          <button type="button" id="imgPalette" class="small">Take palette from image</button>
+        </div>
+
+        <div class="when-colors">
+          <label class="row">Style
+            <select data-key="style">
+              <option value="glass">Stained glass</option>
+              <option value="silk">Silk</option>
+              <option value="neon">Neon</option>
+            </select></label>
+        </div>
+
+        <div class="palette-head">
+          <span>Colours</span>
+          <select id="presetPalette" aria-label="Palette presets"></select>
+        </div>
+        <div id="palette" class="palette"></div>
+        <div class="btns">
+          <button type="button" id="addColor" class="small">+ Colour</button>
+          <button type="button" id="shufflePalette" class="small">Shuffle order</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>2 · Complexity</h2>
+        <label class="row">Complexity <output data-for="complexity"></output>
+          <input type="range" data-key="complexity" min="1" max="10" step="1"></label>
+        <details>
+          <summary>Fine-tune</summary>
+          <label class="row">Mirrors <output data-for="segments"></output>
+            <input type="range" data-key="segments" min="3" max="32" step="1"></label>
+          <label class="row">Fractal depth <output data-for="depth"></output>
+            <input type="range" data-key="depth" min="0" max="7" step="1"></label>
+          <label class="row">Pattern layers <output data-for="layers"></output>
+            <input type="range" data-key="layers" min="1" max="8" step="1"></label>
+          <label class="row">Detail <output data-for="detail"></output>
+            <input type="range" data-key="detail" min="0.5" max="12" step="0.1"></label>
+          <label class="row">Band density <output data-for="bands"></output>
+            <input type="range" data-key="bands" min="0.3" max="5" step="0.05"></label>
+          <label class="row">Zoom <output data-for="zoom"></output>
+            <input type="range" data-key="zoom" min="0.4" max="4" step="0.05"></label>
+          <label class="row">Vignette <output data-for="vignette"></output>
+            <input type="range" data-key="vignette" min="0" max="1" step="0.01"></label>
+        </details>
+        <div class="btns">
+          <button type="button" id="reseed" class="small">New pattern</button>
+          <button type="button" id="surprise" class="small">Surprise me</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>3 · Motion</h2>
+        <label class="row">Spin (turns/min) <output data-for="spinSpeed"></output>
+          <input type="range" data-key="spinSpeed" min="-12" max="12" step="0.5"></label>
+        <label class="row">Morph speed <output data-for="morphSpeed"></output>
+          <input type="range" data-key="morphSpeed" min="0" max="10" step="0.5"></label>
+        <label class="row">Morph amount <output data-for="motion"></output>
+          <input type="range" data-key="motion" min="0" max="1" step="0.01"></label>
+        <label class="row">Colour flow <output data-for="colorSpeed"></output>
+          <input type="range" data-key="colorSpeed" min="0" max="10" step="0.5"></label>
+        <label class="row">Breathing zoom <output data-for="pulse"></output>
+          <input type="range" data-key="pulse" min="0" max="1" step="0.01"></label>
+        <p class="hint" id="loopInfo"></p>
+      </section>
+
+      <section>
+        <h2>4 · Video</h2>
+        <label class="row">Length (seconds)
+          <input type="number" data-key="duration" min="2" max="300" step="1"></label>
+        <label class="row">Size
+          <select data-key="resolution">
+            <option value="1080x1920">1080 × 1920 · vertical (Shorts, Reels, TikTok)</option>
+            <option value="1080x1080">1080 × 1080 · square</option>
+            <option value="1920x1080">1920 × 1080 · landscape HD</option>
+            <option value="720x1280">720 × 1280 · vertical, small</option>
+            <option value="1280x720">1280 × 720 · landscape, small</option>
+            <option value="2160x3840">2160 × 3840 · vertical 4K</option>
+            <option value="3840x2160">3840 × 2160 · landscape 4K</option>
+          </select></label>
+        <label class="row">Frame rate
+          <select data-key="fps">
+            <option value="24">24 fps</option>
+            <option value="30">30 fps</option>
+            <option value="60">60 fps</option>
+          </select></label>
+        <label class="row">Quality
+          <select data-key="quality">
+            <option value="standard">Standard (smaller file)</option>
+            <option value="high">High</option>
+            <option value="max">Maximum</option>
+          </select></label>
+        <label class="check"><input type="checkbox" data-key="ssaa"> Extra-smooth edges (2× supersampling, slower)</label>
+        <p class="hint" id="sizeInfo"></p>
+        <button type="button" id="render" class="primary">Render looping video</button>
+        <div id="progress" class="progress" hidden>
+          <div class="bar"><span id="bar"></span></div>
+          <div class="prow"><span id="progressText"></span><button type="button" id="cancel" class="small">Cancel</button></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Settings</h2>
+        <div class="btns">
+          <button type="button" id="saveSettings" class="small">Save settings (.json)</button>
+          <label class="small btnlike">Load settings<input type="file" id="loadSettings" accept="application/json,.json" hidden></label>
+          <button type="button" id="resetSettings" class="small">Reset</button>
+        </div>
+        <p class="hint">The .json file also drives the optional Manim script in this repo.</p>
+      </section>
+    </aside>
+
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="preview"></canvas>
+      </div>
+      <div class="transport">
+        <button type="button" id="play" class="small" aria-label="Pause">❚❚</button>
+        <input type="range" id="scrub" min="0" max="1" step="0.0005" value="0" aria-label="Position in loop">
+        <span id="clock" class="clock">0.0 / 15.0 s</span>
+      </div>
+
+      <div id="result" class="result" hidden>
+        <h2>Your loop</h2>
+        <video id="resultVideo" loop autoplay muted playsinline controls></video>
+        <div class="btns">
+          <a id="download" class="primary btnlike" download>Download</a>
+          <span id="resultInfo" class="hint"></span>
+        </div>
+      </div>
+      <p id="error" class="error" hidden></p>
+    </div>
+  </main>
+
+  <footer>
+    Built with WebGL2 + WebCodecs. Every frame is drawn from a whole number of cycles, so the last frame flows straight into the first.
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
